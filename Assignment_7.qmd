@@ -1,0 +1,153 @@
+---
+title: "Assignment 7 - Tidyverse"
+date: "2026-12-9"
+date-format: long
+author:
+  name: Karolina Dąbrowska
+  affiliations:
+    id: JU
+    name: Jagiellonian University
+format:
+  html:
+    theme: darkly
+    toc: true
+    toc-depth: 4
+    toc-expand: true
+    toc-title: Contents
+    toc-location: left-body
+    number-sections: true
+    embed-resources: true
+    smooth-scroll: true
+    anchor-sections: true
+execute:
+  echo: fenced
+  output: false
+---
+
+```{r}
+library(dplyr)
+library(tidyr)
+```
+
+**Commands:**
+
+- `library(dplyr)` - loads dplyr, so I can use filter, group_by, summarise and mutate
+- `library(tidyr)` - loads tidyr, I need it for pivot_longer
+
+## Task 1
+
+```{r}
+glimpse(iris)
+```
+
+**What this chunk does:** shows me what the iris dataset looks like before I change it.
+
+**Commands:**
+- `glimpse()` - shows the columns, their types and the first values
+
+```{r}
+iris_long <- iris |> pivot_longer(cols = -Species, names_to = "Trait", values_to = "Size")
+
+head(iris_long)
+View(iris_long)
+```
+
+**What this chunk does:** changes iris from wide to long format, so I get 3 columns: Species | Trait | Size.
+
+**Commands:**
+
+- `<-` - saves the result as `iris_long`
+- `|>` - the pipe, it sends the result from one step to the next one
+- `pivot_longer()` - turns the table from wide into long format
+- `cols = -Species` - means "take every column except Species"
+- `names_to = "Trait"` - the old column names end up in a new column called Trait
+- `values_to = "Size"` - the numbers end up in a new column called Size
+- `head()` - shows only the first 6 rows
+- `View()` - opens the whole table in a new tab
+
+```{r}
+dim(iris_long)
+```
+
+**What this chunk does:** checks if the long table has the right size 
+
+**Commands:**
+
+- `dim()` - tells me how many rows and columns the table has
+
+## Task 2
+
+### Task 2.1
+
+```{r}
+mean_traits <- iris_long |> group_by(Species, Trait) |> summarise(Mean_Size = mean(Size), .groups = "drop")
+
+mean_traits
+View(mean_traits)
+```
+
+**What this chunk does:** calculates the mean length and width of the sepal and petal for each species.
+
+**Commands:**
+
+- `group_by(Species, Trait)` - splits the data into groups, one for every species and trait
+- `summarise()` - gives back one row for each group
+- `mean(Size)` - calculates the average of Size
+- `.groups = "drop"` - removes the groups at the end, so I get a normal table back
+- `mean_traits` - prints the table with the means
+- `View(mean_traits)` - opens the table with the means in a new tab
+
+### Task 2.2
+
+```{r}
+max_traits <- iris_long |> filter(Species %in% c("virginica", "versicolor")) |> group_by(Species, Trait) |> summarise(Max_Size = max(Size), .groups = "drop")
+
+max_traits
+View(max_traits)
+```
+
+**What this chunk does:** keeps only virginica and versicolor and finds the largest and widest petal and sepal for each of them.
+
+**Commands:**
+
+- `filter()` - keeps only the rows I want
+- `%in% c("virginica", "versicolor")` - checks if the species is one of these two
+- `group_by(Species, Trait)` - groups by species and trait
+- `max(Size)` - finds the biggest number
+- `max_traits` - prints the table with the max values
+- `View(max_traits)` - opens the table with the max values in a new tab
+
+### Task 2.3
+
+```{r}
+iris_long_mean <- iris_long |> group_by(Species, Trait) |> mutate(Mean_Size = mean(Size))
+
+head(iris_long_mean)
+View(iris_long_mean)
+```
+
+**What this chunk does:** adds the mean of each species and trait as a new column next to every flower.
+
+**Commands:**
+
+- `group_by(Species, Trait)` - groups by species and trait
+- `mutate(Mean_Size = mean(Size))` - adds a new column with the mean of the group, but keeps all the rows
+- `head()` - shows the first 6 rows so I can see the new column
+- `View(iris_long_mean)` - opens the whole table with the Mean_Size column in a new tab 
+
+```{r}
+above_mean <- iris_long_mean |> summarise(Above_Mean = sum(Size > Mean_Size), Total = n(), .groups = "drop")
+
+above_mean
+View(above_mean)
+```
+
+**What this chunk does:** counts how many flowers are above the mean for each species and trait.
+
+**Commands:**
+
+- `Size > Mean_Size` - checks every row, true if it's above the mean and flase if not
+- `sum()` - counts the trues (TRUE = 1, FALSE = 0)
+- `n()` - counts how many rows are in each group
+- `above_mean` - prints the result
+- `View(above_mean)` - opens the table with the counts in a new tab
